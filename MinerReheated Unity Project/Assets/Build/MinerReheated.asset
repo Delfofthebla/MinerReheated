@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e563561e08b6a3642a487177f5cfbb37, type: 3}
+  m_Name: MinerReheated
+  m_EditorClassIdentifier: 
+  Data:
+  - {fileID: 8832277119204820583}
+  - {fileID: 6800346898227947652}
+  identity: {fileID: 8832277119204820583}
+  QuickAccess: 0
+--- !u!114 &6800346898227947652
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d1008b78cb6e846889b7778282fbef, type: 3}
+  m_Name: AssetBundleDefinitions
+  m_EditorClassIdentifier: 
+  StagingPaths: []
+  assetBundles:
+  - assetBundleName: minerreheated
+    assets:
+    - {fileID: 102900000, guid: acf6bd6bb586c87408f650a9d4f2ed28, type: 3}
+    - {fileID: 102900000, guid: fc6d764f768741a3a4a03c199172fb87, type: 3}
+    - {fileID: 2100000, guid: b7d3f9a1c5e24b68a2f6d0c4e8b1a357, type: 2}
+    - {fileID: 2100000, guid: a1c5e9f3b7d24e68b0f4c8a2e6d0b915, type: 2}
+    - {fileID: 2800000, guid: bed8672bcab146d99fedb61cb0eaf7a1, type: 3}
+    - {fileID: 100100000, guid: 1668dc50aa65424a9fa4d2a0f4242d64, type: 3}
+    - {fileID: 7400000, guid: 18f1e0ca1e200b143ba20dc158b1571b, type: 2}
+    - {fileID: 7400000, guid: 105e3dd5a40eef947a9cb59684c6a175, type: 2}
+    - {fileID: 100100000, guid: fd51f1c93570890459a679eafcb0afe1, type: 3}
+    - {fileID: 100100000, guid: 96d934d2dc18c8c46a1a7c458dc0a447, type: 3}
+    - {fileID: 7400000, guid: 2cbe62f1a6fe406cabbb2c858ce9eb56, type: 2}
+    - {fileID: 7400000, guid: e106560d1a164de99d91665d0e4b4521, type: 2}
+    - {fileID: 7400000, guid: 1d08a15e296e4097887a9710794ec83a, type: 2}
+--- !u!114 &8832277119204820583
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f22bb7fd1d3b56a48bc52f8e407901d6, type: 3}
+  m_Name: ManifestIdentity
+  m_EditorClassIdentifier: 
+  StagingPaths: []
+  Author: Delfofthebla
+  Name: MinerReheated
+  Description: 
+  Version: 
+  Dependencies: []

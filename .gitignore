@@ -4,3 +4,24 @@ dist/
 .vs/
 .idea/
 *.user
+lib/
+MinerReheated Unity Project/[Ll]ibrary/
+MinerReheated Unity Project/[Tt]emp/
+MinerReheated Unity Project/[Ll]ogs/
+MinerReheated Unity Project/[Uu]ser[Ss]ettings/
+MinerReheated Unity Project/*.csproj
+MinerReheated Unity Project/*.sln
+MinerReheated Unity Project/ThunderKit/
+MinerReheated Unity Project/Packages/*
+!MinerReheated Unity Project/Packages/manifest.json
+!MinerReheated Unity Project/Packages/packages-lock.json
+MinerReheated Unity Project/Assets/StreamingAssets/
+MinerReheated Unity Project/Assets/StreamingAssets.meta
+MinerReheated Unity Project/Assets/ThunderKitSettings/Logs/
+MinerReheated Unity Project/Assets/ThunderKitSettings/Logs.meta
+MinerReheated Unity Project/Assets/ThunderKitSettings/ThunderKitSettings.asset
+MinerReheated Unity Project/Assets/ThunderKitSettings/ThunderKitSettings.asset.meta
+MinerReheated Unity Project/Assets/Plugins/MinerReheated.dll
+MinerReheated Unity Project/Assets/Preview/
+MinerReheated Unity Project/Assets/Preview.meta
+Art/

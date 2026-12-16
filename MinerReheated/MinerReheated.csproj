@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <AssemblyName>MinerReheated</AssemblyName>
+        <RootNamespace>MinerReheated</RootNamespace>
+        <ThunderstorePackageName>Miner_Reheated</ThunderstorePackageName>
+        <Author>Delfofthebla</Author>
+        <Version>2.2.0</Version>
+        <PluginVersionSource>MinerReheatedPlugin.cs</PluginVersionSource>
+        <!-- R2API depends on MMHOOK.RoR2, which only ships .NET Framework builds; only its orig_ delegate types are used. -->
+        <NoWarn>$(NoWarn);NU1701</NoWarn>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3"/>
+        <PackageReference Include="BepInEx.Core" Version="5.4.21"/>
+        <PackageReference Include="RiskOfRain2.GameLibs" Version="1.5.0-r.1" Publicize="true"/>
+        <PackageReference Include="UnityEngine.Modules" Version="2021.3.45" IncludeAssets="compile"/>
+        <PackageReference Include="R2API.Animations" Version="1.2.5"/>
+        <PackageReference Include="R2API.Core" Version="5.3.0"/>
+        <PackageReference Include="R2API.ContentManagement" Version="1.1.0"/>
+        <PackageReference Include="R2API.DamageType" Version="1.1.7"/>
+        <PackageReference Include="R2API.Language" Version="1.1.0"/>
+        <PackageReference Include="R2API.Networking" Version="1.0.4"/>
+        <PackageReference Include="R2API.Prefab" Version="1.1.1"/>
+        <PackageReference Include="R2API.RecalculateStats" Version="1.7.0"/>
+        <PackageReference Include="Rune580.Mods.RiskOfRain2.RiskOfOptions" Version="2.8.6"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Include="Assets\Bundles\*" Exclude="Assets\Bundles\*.manifest" LogicalName="%(Filename)%(Extension)"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Reference Include="DiggerUnearthed" HintPath="$(ProfileLibDir)\EnforcerGang-MinerUnearthed\EnforcerGang-DiggerUnearthed\DiggerUnearthed.dll" Publicize="true"/>
+        <Reference Include="Survariants" HintPath="$(ProfileLibDir)\pseudopulse-Survariants\Survariants.dll"/>
+        <Reference Include="AncientScepter" HintPath="$(ProfileLibDir)\amogus_lovers-StandaloneAncientScepter\AncientScepter.dll"/>
+        <Reference Include="ShaderSwapper" HintPath="$(ProfileLibDir)\Smooth_Salad-ShaderSwapper\ShaderSwapper.dll"/>
+    </ItemGroup>
+
+    <PropertyGroup>
+        <UnityPluginsDir>$(MSBuildProjectDirectory)\..\MinerReheated Unity Project\Assets\Plugins</UnityPluginsDir>
+        <BundleManifest>$(MSBuildProjectDirectory)\Assets\Bundles\minerreheated.manifest</BundleManifest>
+    </PropertyGroup>
+
+    <Target Name="WarnOfMissingBundleManifest" BeforeTargets="BeforeBuild" Condition="!Exists('$(BundleManifest)')">
+        <Warning Text="Assets\Bundles\minerreheated.manifest is missing, so the bundle can't be checked for assets from Assets/Preview. Run the BuildAssetBundle pipeline to write it."/>
+    </Target>
+
+    <Target Name="RejectPreviewAssetsInBundle" BeforeTargets="BeforeBuild" Condition="Exists('$(BundleManifest)')">
+        <Error Condition="$([System.IO.File]::ReadAllText('$(BundleManifest)').Contains('Assets/Preview/'))" Text="The minerreheated asset bundle contains assets from Assets/Preview, which must never ship. Remove the reference to them and rebuild the bundle."/>
+    </Target>
+
+    <Target Name="CopyToUnityProject" AfterTargets="Build" Condition="Exists('$(UnityPluginsDir)')">
+        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(UnityPluginsDir)" SkipUnchangedFiles="true" Retries="0" ContinueOnError="WarnAndContinue"/>
+        <Message Importance="high" Text="Copied $(TargetName) to $(UnityPluginsDir)"/>
+    </Target>
+</Project>
