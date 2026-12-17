@@ -38,7 +38,7 @@ Just like in RoRR, there is a secondary smaller hit that occurs while Scorching.
 
 [Webm/Gif of various differences]
 
-Completely reworked. It gathers up enemies and shoves them along (similar to Enforcer's Shield Charge), but you'll find it a bit more reliable at carrying certain enemy types. Drill into something too big or heavy to push and you'll grind in place instead. Hold it down (in or out of Scorching) to keep drilling, burning Heat as you go.
+Completely reworked to be a bit of a hybrid between RoRR's Drill Charge & Drill Dash abilities. It gathers enemies up and shoves them along with your charge (similar to Enforcer's Shield Charge). You'll find it a bit more reliable at carrying certain enemy types though, I use a slightly different formula for the push. Drill into something too big or heavy to push and you'll grind in place instead. Hold it down (in or out of Scorching) to keep drilling, burning Heat as you go.
 
 Expect _much_ tighter aiming angles compared to the base mod. No more drilling straight to the stars. That's your special's job.
 
@@ -64,7 +64,7 @@ With [Standalone Ancient Scepter](https://thunderstore.io/c/riskofrain2/p/amogus
 
 ### Where's Axe Toss, You Son of a Bitch?
 
-I tried man, I really did. It just felt like crap. You can't bring it into 3D without completely reworking it: either I lost the long range precision aiming that jumping gave it in RoRR, or it turned into a boring hitscan-esque ability. I even tried building a stupid pickaxe boomerang. Every iteration ended up as the worst skill in the game, the most boring free win primary in the game, or me jumping the shark. I'm just not the man for this one. If Hopoo ever ports this guy for real, I'd love to see what they come up with, but who knows if that'll ever happen.
+I tried man, I really did. It just felt like crap. You can't bring it into 3D without completely reworking it: either I lost the long range precision aiming that jumping gave it in RoRR, or it turned into a boring hitscan-esque ability. I even tried building a stupid pickaxe boomerang. Every iteration ended up as the worst skill in the game, the most boring free win primary in the game, or me jumping the shark. I'm just not the man for this one. If the devs ever port this guy for real, I'd love to see what they come up with, but who knows if that'll ever happen.
 
 ## Multiplayer
 

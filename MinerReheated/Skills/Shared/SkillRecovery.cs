@@ -14,14 +14,7 @@ public abstract class SkillRecovery : ChainingSkillState
     protected override InterruptPriority LockedInterruptPriority => InterruptPriority.Pain;
 
     public static void Begin<TRecovery>(EntityStateMachine machine, GenericSkill activatorSkillSlot) where TRecovery : SkillRecovery, new()
-    {
-        var recovery = new TRecovery { activatorSkillSlot = activatorSkillSlot };
-
-        if (recovery.Duration > 0f)
-            machine.SetNextState(recovery);
-        else
-            machine.SetNextStateToMain();
-    }
+        => machine.SetNextState(new TRecovery { activatorSkillSlot = activatorSkillSlot });
 
     public override void OnEnter()
     {

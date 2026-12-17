@@ -21,6 +21,5 @@ internal static class CharacterPassThroughPatch
     private static bool IgnoreCharactersWhilePassing(Func<CharacterMotor, Collider, bool> orig, CharacterMotor self, Collider collider)
         => orig(self, collider) && (!_passingMotors.Contains(self) || !BelongsToCharacter(collider));
 
-    private static bool BelongsToCharacter(Collider collider)
-        => collider.attachedRigidbody && collider.attachedRigidbody.TryGetComponent<CharacterBody>(out _);
+    private static bool BelongsToCharacter(Collider collider) => collider.GetComponentInParent<CharacterBody>() || collider.GetComponentInParent<CharacterModel>();
 }

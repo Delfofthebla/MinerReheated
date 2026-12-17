@@ -1,5 +1,4 @@
 using MinerReheated.Assets;
-using R2API.Networking;
 using RoR2;
 using RoR2.HudOverlay;
 using UnityEngine;

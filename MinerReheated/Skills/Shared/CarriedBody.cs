@@ -16,7 +16,7 @@ internal sealed class CarriedBody : MonoBehaviour
         var target = order.Target;
         if (!target.TryGetComponent<CarriedBody>(out var carried))
         {
-            if (order.Duration <= 0f || !Util.HasEffectiveAuthority(target.gameObject) || !CanCarry(target.body))
+            if (!Util.HasEffectiveAuthority(target.gameObject) || !BodySize.CanBeMoved(target.body))
                 return;
 
             carried = target.gameObject.AddComponent<CarriedBody>();
@@ -25,14 +25,15 @@ internal sealed class CarriedBody : MonoBehaviour
         carried._velocity = order.Velocity;
         carried._timeLeft = order.Duration;
         carried._exitSpeedShare = order.ExitSpeedShare;
-        carried.enabled = order.Duration > 0f;
+        carried.enabled = true;
     }
 
-    public static bool CanCarry(CharacterBody body)
-        => body.TryGetComponent<IPhysMotor>(out _)
-            && !body.TryGetComponent<WormBodyPositions2>(out _)
-            && !body.bodyFlags.HasFlag(CharacterBody.BodyFlags.Unmovable)
-            && !body.healthComponent.IsImmuneToPhysicsForces();
+    public static void ReleaseToNewCarry(DamageReport report)
+    {
+        var pushFlags = report.damageInfo.physForceFlags & (PhysForceFlags.massIsOne | PhysForceFlags.resetVelocity);
+        if (pushFlags != PhysForceFlags.None && report.victim.TryGetComponent<CarriedBody>(out var carried))
+            carried.enabled = false;
+    }
 
     private void Awake()
     {
@@ -64,5 +65,5 @@ internal sealed class CarriedBody : MonoBehaviour
         ? new Vector3(velocity.x, _motor.velocityAuthority.y, velocity.z)
         : velocity;
 
-    private bool CanMove() => _health.alive && CanCarry(_health.body);
+    private bool CanMove() => _health.alive && BodySize.CanBeMoved(_health.body);
 }

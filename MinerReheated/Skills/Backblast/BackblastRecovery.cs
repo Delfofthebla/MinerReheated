@@ -5,7 +5,7 @@ namespace MinerReheated.Skills.Backblast;
 
 public class BackblastRecovery : SkillRecovery
 {
-    protected override float Duration => MinerReheatedPlugin.Settings.BackblastRecovery.Value;
+    protected override float Duration => 0.6f;
 
     protected override float? InvincibilityLinger => BackblastSkill.InvincibilityLinger;
 

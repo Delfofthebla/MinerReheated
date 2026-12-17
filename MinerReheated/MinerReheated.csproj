@@ -4,7 +4,7 @@
         <RootNamespace>MinerReheated</RootNamespace>
         <ThunderstorePackageName>Miner_Reheated</ThunderstorePackageName>
         <Author>Delfofthebla</Author>
-        <Version>2.2.0</Version>
+        <Version>2.3.0</Version>
         <PluginVersionSource>MinerReheatedPlugin.cs</PluginVersionSource>
         <!-- R2API depends on MMHOOK.RoR2, which only ships .NET Framework builds; only its orig_ delegate types are used. -->
         <NoWarn>$(NoWarn);NU1701</NoWarn>
@@ -22,7 +22,6 @@
         <PackageReference Include="R2API.Language" Version="1.1.0"/>
         <PackageReference Include="R2API.Networking" Version="1.0.4"/>
         <PackageReference Include="R2API.Prefab" Version="1.1.1"/>
-        <PackageReference Include="R2API.RecalculateStats" Version="1.7.0"/>
         <PackageReference Include="Rune580.Mods.RiskOfRain2.RiskOfOptions" Version="2.8.6"/>
     </ItemGroup>
 

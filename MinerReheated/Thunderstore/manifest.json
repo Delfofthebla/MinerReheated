@@ -1,6 +1,6 @@
 {
   "name": "Miner_Reheated",
-  "version_number": "2.2.0",
+  "version_number": "2.3.0",
   "website_url": "https://github.com/Delfofthebla/MinerReheated",
   "description": "A reworked variant of the Miner survivor based on Risk of Rain Returns. HEAT! SCORCH! BURN!",
   "dependencies": [
@@ -12,7 +12,6 @@
     "RiskofThunder-R2API_Language-1.1.0",
     "RiskofThunder-R2API_Networking-1.0.4",
     "RiskofThunder-R2API_Prefab-1.1.1",
-    "RiskofThunder-R2API_RecalculateStats-1.7.0",
     "EnforcerGang-MinerUnearthed-1.10.1",
     "pseudopulse-Survariants-1.0.9",
     "Smooth_Salad-ShaderSwapper-1.0.1"

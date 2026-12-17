@@ -5,30 +5,29 @@
     "MINERREHEATED_VARIANT_NAME": "Reheated",
     "MINERREHEATED_VARIANT_DESCRIPTION": "Build Heat with primary strikes. At full Heat, become Scorching, empowering your skills.",
 
-    "MINERREHEATED_PASSIVE_TEMPERED_NAME": "Tempered",
-    "MINERREHEATED_PASSIVE_TEMPERED_DESCRIPTION":"Excavate builds Heat. At full Heat become <style=cIsHealth>Scorching</style>, empowering your skills.",
-    "MINERREHEATED_KEYWORD_SCORCHING": "<style=cKeywordName>Scorching</style><style=cSub>Heat burns away over <style=cIsUtility>{0} seconds</style>.</style>",
-
     "MINERREHEATED_PRIMARY_EXCAVATE_NAME": "Excavate",
     "MINERREHEATED_PRIMARY_EXCAVATE_DESCRIPTION": "Swing for <style=cIsDamage>{0}% damage</style>, with a <style=cIsDamage>{1}%</style> chance to <style=cIsDamage>Stagger</style>. Gain <style=cIsDamage>{2} Heat</style> on hit.",
     "MINERREHEATED_PRIMARY_EXCAVATE_DESCRIPTION_NOSTAGGER": "Swing for <style=cIsDamage>{0}% damage</style>. Gain <style=cIsDamage>{2} Heat</style> on hit.",
-    "MINERREHEATED_KEYWORD_SCORCHING_EXCAVATE": "<style=cKeywordName>Scorching</style><style=cSub>Perform a crushing strike for <style=cIsDamage>{0}% damage</style>, then a second hit for <style=cIsDamage>{1}% damage</style>.</style>",
+    "MINERREHEATED_PRIMARY_EXCAVATE_DESCRIPTION_SCORCHING": "Crush for <style=cIsDamage>{0}% damage</style> and an additional <style=cIsDamage>{2}% damage</style>, with a <style=cIsDamage>{1}%</style> chance to <style=cIsDamage>Stagger</style>. Gain <style=cIsDamage>{3} Heat</style> on hit.",
+    "MINERREHEATED_PRIMARY_EXCAVATE_DESCRIPTION_NOSTAGGER_SCORCHING": "Crush for <style=cIsDamage>{0}% damage</style> and an additional <style=cIsDamage>{2}% damage</style>. Gain <style=cIsDamage>{3} Heat</style> on hit.",
+    "MINERREHEATED_KEYWORD_SCORCHING_EXCAVATE": "<style=cKeywordName>Scorching</style><style=cSub>Crush for <style=cIsDamage>{0}% damage</style> and an additional <style=cIsDamage>{1}% damage</style>.</style>",
     "MINERREHEATED_KEYWORD_STAGGERING": "<style=cKeywordName>Staggering</style><style=cSub>Forcefully stun and interrupt an enemy once every <style=cIsUtility>{0}s</style> per enemy.</style>",
 
     "MINERREHEATED_SECONDARY_DRILLCHARGE_DESCRIPTION": "Dash forward, drilling enemies for <style=cIsDamage>{0}% damage</style>. Hold to keep drilling for <style=cIsDamage>{1}% damage</style> repeatedly, consuming Heat. <style=cIsUtility>You cannot be hit for the duration</style>.",
-    "MINERREHEATED_SECONDARY_DRILLCHARGE_DESCRIPTION_INTERRUPTING": "<style=cIsDamage>Interrupting</style>. Dash forward, drilling enemies for <style=cIsDamage>{0}% damage</style>. Hold to keep drilling for <style=cIsDamage>{1}% damage</style> repeatedly, consuming Heat. <style=cIsUtility>You cannot be hit for the duration</style>.",
-    "MINERREHEATED_SECONDARY_DRILLCHARGE_DESCRIPTION_STUNNING": "<style=cIsDamage>Stunning</style>. Dash forward, drilling enemies for <style=cIsDamage>{0}% damage</style>. Hold to keep drilling for <style=cIsDamage>{1}% damage</style> repeatedly, consuming Heat. <style=cIsUtility>You cannot be hit for the duration</style>.",
+    "MINERREHEATED_SECONDARY_DRILLCHARGE_DESCRIPTION_SCORCHING": "Dash forward, drilling enemies for <style=cIsDamage>{0}% damage</style>. Hold to keep drilling for <style=cIsDamage>{1}% damage</style> repeatedly, consuming Heat. <style=cIsUtility>You cannot be hit for the duration</style>. Costs <style=cIsDamage>{2} Heat</style>.",
     "MINERREHEATED_KEYWORD_SCORCHING_DRILLCHARGE": "<style=cKeywordName>Scorching</style><style=cSub>No cooldown. Costs <style=cIsDamage>{0} Heat</style>.</style>",
-    "MINERREHEATED_KEYWORD_INTERRUPTING": "<style=cKeywordName>Interrupting</style><style=cSub>Ministun enemies, interrupting their attacks.</style>",
 
     "MINERREHEATED_UTILITY_BACKBLAST_DESCRIPTION": "<style=cIsDamage>Stunning</style>. Blast backwards, pushing nearby enemies away for <style=cIsDamage>{0}% damage</style>. Hold to travel farther. <style=cIsUtility>You cannot be hit for the duration</style>.",
+    "MINERREHEATED_UTILITY_BACKBLAST_DESCRIPTION_SCORCHING": "<style=cIsDamage>Stunning</style>. Blast backwards, pushing nearby enemies away for <style=cIsDamage>{0}% damage</style>. Hold to travel even farther. <style=cIsUtility>You cannot be hit for the duration</style>.",
     "MINERREHEATED_KEYWORD_SCORCHING_BACKBLAST": "<style=cKeywordName>Scorching</style><style=cSub>Deal <style=cIsDamage>{0}% damage</style> and travel farther.</style>",
 
     "MINERREHEATED_UTILITY_BURNOUT_NAME": "Burnout",
     "MINERREHEATED_UTILITY_BURNOUT_DESCRIPTION": "<style=cIsDamage>Stunning</style>. <style=cIsHealth>{0}% HP</style>. Explode in a large area for <style=cIsDamage>{1}% damage</style>. Gain <style=cIsDamage>{2} Heat</style>.",
 
     "MINERREHEATED_SPECIAL_TOTHESTARS_DESCRIPTION": "Jump into the air and blast enemies below for <style=cIsDamage>{0}x{1}% damage</style>.",
+    "MINERREHEATED_SPECIAL_TOTHESTARS_DESCRIPTION_SCORCHING": "Jump into the air and blast enemies below for <style=cIsDamage>{0}x{1}% damage</style>. Hold to chain-cast. Costs <style=cIsDamage>{2} Heat</style>.",
     "MINERREHEATED_KEYWORD_SCORCHING_TOTHESTARS": "<style=cKeywordName>Scorching</style><style=cSub>No cooldown. Costs <style=cIsDamage>{0} Heat</style>. Hold to chain-cast.</style>",
-    "MINERREHEATED_SPECIAL_STARBOUND_DESCRIPTION": "<style=cIsDamage>Stunning</style>. Jump into the air and blast enemies below for <style=cIsDamage>{0}x{1}% damage</style>."
+    "MINERREHEATED_SPECIAL_STARBOUND_DESCRIPTION": "<style=cIsDamage>Stunning</style>. Jump into the air and blast enemies below for <style=cIsDamage>{0}x{1}% damage</style>.",
+    "MINERREHEATED_SPECIAL_STARBOUND_DESCRIPTION_SCORCHING": "<style=cIsDamage>Stunning</style>. Jump into the air and blast enemies below for <style=cIsDamage>{0}x{1}% damage</style>. Hold to chain-cast. Costs <style=cIsDamage>{2} Heat</style>."
   }
 }

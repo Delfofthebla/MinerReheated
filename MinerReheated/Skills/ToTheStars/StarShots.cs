@@ -10,9 +10,10 @@ internal sealed class StarShots(BulletAttack bulletAttack, int tracerMuzzleIndex
 {
     private static readonly float BulletRadius = 1f;
     private static readonly float BlastForce = 2000f;
+    private static readonly float MinEruptionDistance = 10f;
+    private static readonly float BlastHeight = 8f;
 
     private readonly TeamIndex _team = TeamComponent.GetObjectTeam(bulletAttack.owner);
-    private readonly float _minEruptionDistance = MinerReheatedPlugin.Settings.ToTheStarsMinEruptionDistance.Value;
     private readonly HashSet<HealthComponent> _inColumn = [];
     private float _stopDistance;
 
@@ -59,7 +60,7 @@ internal sealed class StarShots(BulletAttack bulletAttack, int tracerMuzzleIndex
         }
 
         if (FriendlyFireManager.ShouldDirectHitProceed(hurtBox.healthComponent, _team))
-            _stopDistance = Mathf.Min(_stopDistance, Mathf.Max(hitInfo.distance, _minEruptionDistance));
+            _stopDistance = Mathf.Min(_stopDistance, Mathf.Max(hitInfo.distance, MinEruptionDistance));
 
         return true;
     }
@@ -75,7 +76,7 @@ internal sealed class StarShots(BulletAttack bulletAttack, int tracerMuzzleIndex
     {
         var settings = MinerReheatedPlugin.Settings;
         var columnRadius = ScorchingScale(settings.ToTheStarsScorchingWidthPercent.Value) * blast.Radius;
-        var columnHeight = ScorchingScale(settings.ToTheStarsScorchingHeightPercent.Value) * settings.ToTheStarsBlastHeight.Value;
+        var columnHeight = ScorchingScale(settings.ToTheStarsScorchingHeightPercent.Value) * BlastHeight;
         var halfHeight = columnHeight / 2f;
         var center = bottom + halfHeight * Vector3.up;
 

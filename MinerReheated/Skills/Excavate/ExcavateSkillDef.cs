@@ -9,7 +9,7 @@ using MinerAssets = DiggerPlugin.Assets;
 
 namespace MinerReheated.Skills.Excavate;
 
-internal class ExcavateSkillDef : SteppedSkillDef
+internal class ExcavateSkillDef : SteppedSkillDef, IScorchingDescription
 {
     public static readonly string NameToken = "MINERREHEATED_PRIMARY_EXCAVATE_NAME";
     public static readonly string DescriptionToken = "MINERREHEATED_PRIMARY_EXCAVATE_DESCRIPTION";
@@ -17,6 +17,8 @@ internal class ExcavateSkillDef : SteppedSkillDef
     private static readonly string SkillName = "MinerReheatedExcavate";
 
     private SerializableEntityStateType _crushState = new(typeof(ExcavateCrush));
+
+    public string ScorchingDescriptionToken { get; set; }
 
     public static ExcavateSkillDef Create()
     {
@@ -38,6 +40,10 @@ internal class ExcavateSkillDef : SteppedSkillDef
         ContentAddition.AddSkillDef(skill);
         return skill;
     }
+
+    public override string GetCurrentDescriptionToken(GenericSkill skillSlot) => ScorchingDescriptionToken != null && skillSlot.IsScorching()
+        ? ScorchingDescriptionToken
+        : base.GetCurrentDescriptionToken(skillSlot);
 
     public override ref SerializableEntityStateType GetActivationState(GenericSkill skillSlot)
     {

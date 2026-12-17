@@ -66,7 +66,7 @@ internal static class MinerSkills
 
         DestroySkillSlots(body);
 
-        skillLocator.passiveSkill = TemperedPassive.Create();
+        skillLocator.passiveSkill.enabled = false;
         skillLocator.primary = AddSlot(body, "Primary", [Variant(Register(ExcavateSkillDef.Create()))]);
         skillLocator.secondary = AddSlot(body, "Secondary", ReheatedVariants(minerSkills.secondary));
         skillLocator.utility = AddSlot(body, "Utility", [.. ReheatedVariants(minerSkills.utility), Variant(Register(BurnoutSkillDef.Create()))]);

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using EntityStates;
 using EntityStates.Loader;
 using MinerReheated.Assets;
@@ -7,7 +6,6 @@ using MinerReheated.Heat;
 using MinerReheated.Heat.Visuals;
 using MinerReheated.Patches;
 using MinerReheated.Skills.Shared;
-using R2API;
 using RoR2;
 using UnityEngine;
 using MinerAssets = DiggerPlugin.Assets;
@@ -16,18 +14,21 @@ namespace MinerReheated.Skills.DrillCharge;
 
 public class DrillChargeSkill : ChainingSkillState
 {
-    internal static readonly float PulseInterval = 0.2f;
     internal static readonly float ScorchingHeatCost = 5f;
 
+    private static readonly float DashSpeed = 55f;
+    private static readonly float TurnRate = 50f;
+    private static readonly float MaxUpwardAngle = 35f;
+    private static readonly float MaxDownwardAngle = 45f;
+    private static readonly float HeatDrain = 50f;
+    private static readonly float PulseInterval = 0.2f;
     private static readonly int PulsesPerRev = 3;
     private static readonly float TicksPerSecond = 7f;
     private static readonly float TapDuration = 0.4f;
-    private static readonly float HitStopDuration = 0.12f;
-    private static readonly float HitStopPace = 0.1f;
-    private static readonly float PushGather = 0.3f;
-    private static readonly float MinimumCarryTime = 0.05f;
-    private static readonly float FinalPushDistance = 10f;
-    private static readonly float FinalPushAirTime = 0.5f;
+    private static readonly float HitPauseDuration = 0.0833f;
+    private static readonly float HitPausePace = 0.1f;
+    private static readonly float PullPerPulse = 0.3f;
+    private static readonly float GroundedLiftSpeed = 6f;
     private static readonly float FullRecoilSpeed = 8f;
     private static readonly float RecoilDuration = 0.1f;
     private static readonly float ExitSpeedMultiplier = 0.4f;
@@ -37,25 +38,20 @@ public class DrillChargeSkill : ChainingSkillState
     private static readonly float AuraAlpha = 15f;
     private static readonly float AuraFadeDuration = 0.4f;
 
-    private readonly List<HealthComponent> _caught = [];
-
     private float _yaw;
     private float _pitch;
-    private float _maxUpwardAngle;
-    private float _maxDownwardAngle;
     private float _dashSpeed;
     private float _gravityScaleBefore;
     private float _pulseTimer;
     private float _tickInterval;
     private float _tickTimer;
     private float _dragShare = 1f;
-    private float _hitStopTimeLeft;
+    private float _hitPauseTimeLeft;
     private float _recoilTimeLeft;
     private float _recoilWeight;
     private int _pulsesStarted;
     private bool _pulseLanded;
     private OverlapAttack _drill;
-    private OverlapAttack _pulseCheck;
     private OverlapAttack _contactCheck;
     private MovementLock _movementLock;
     private Animator _animator;
@@ -68,25 +64,21 @@ public class DrillChargeSkill : ChainingSkillState
 
     private Vector3 Direction => AimAngles.Direction(_yaw, _pitch);
 
-    private float Pace => _hitStopTimeLeft > 0f
-        ? HitStopPace
-        : 1f;
+    private float HitPause => HitPauseDuration / attackSpeedStat;
 
-    private float CurrentSpeed => _dashSpeed * Pace * _dragShare;
+    private float Pace => _hitPauseTimeLeft > 0f
+        ? HitPausePace
+        : 1f;
 
     private float RecoilSpeed => _recoilTimeLeft > 0f
         ? FullRecoilSpeed * _recoilWeight * _recoilTimeLeft / RecoilDuration
         : 0f;
 
-    private Vector3 DashVelocity => CurrentSpeed * Direction;
-
-    private static float HeatDrain => MinerReheatedPlugin.Settings.DrillChargeHeatDrain.Value;
+    private Vector3 DashVelocity => _dashSpeed * Pace * _dragShare * Direction;
 
     private bool HasHeatLeft => _heat && _heat.Heat > 0f;
 
     private bool PastTheTap => _pulsesStarted > 1;
-
-    private IEnumerable<HealthComponent> CarriedEnemies => _caught.Where(enemy => enemy && enemy.alive && enemy.body);
 
     public override void OnEnter()
     {
@@ -94,10 +86,6 @@ public class DrillChargeSkill : ChainingSkillState
         _animator = GetModelAnimator();
         _motion = GetComponent<DrillMotion>();
         _heat = GetComponent<HeatController>();
-
-        var settings = MinerReheatedPlugin.Settings;
-        _maxUpwardAngle = settings.DrillChargeMaxUpwardAngle.Value;
-        _maxDownwardAngle = settings.DrillChargeMaxDownwardAngle.Value;
 
         var aimDirection = GetAimRay().direction;
         _yaw = AimAngles.Yaw(aimDirection, AimAngles.Yaw(characterDirection.forward, 0f));
@@ -142,12 +130,12 @@ public class DrillChargeSkill : ChainingSkillState
         base.OnExit();
     }
 
-    private float ClampedPitch(Vector3 direction) => AimAngles.Pitch(direction, _maxUpwardAngle, _maxDownwardAngle);
+    private static float ClampedPitch(Vector3 direction) => AimAngles.Pitch(direction, MaxUpwardAngle, MaxDownwardAngle);
 
     private void Steer(float deltaTime)
     {
         var aimDirection = GetAimRay().direction;
-        var maxTurn = MinerReheatedPlugin.Settings.DrillChargeTurnRate.Value * deltaTime;
+        var maxTurn = TurnRate * deltaTime;
 
         _yaw = Mathf.MoveTowardsAngle(_yaw, AimAngles.Yaw(aimDirection, _yaw), maxTurn);
         _pitch = Mathf.MoveTowards(_pitch, ClampedPitch(aimDirection), maxTurn);
@@ -173,8 +161,8 @@ public class DrillChargeSkill : ChainingSkillState
     {
         var settings = MinerReheatedPlugin.Settings;
 
-        TakeOverMotor(settings.DrillChargeGravityPercent.Value);
-        _dashSpeed = settings.DrillChargeDashSpeed.Value * MovementSpeedMultiplier();
+        TakeOverMotor();
+        _dashSpeed = DashSpeed * MovementSpeedMultiplier();
         _tickInterval = 1f / (TicksPerSecond * attackSpeedStat);
 
         _drill = new OverlapAttack
@@ -187,32 +175,30 @@ public class DrillChargeSkill : ChainingSkillState
             isCrit = RollCrit(),
             hitBoxGroup = FindHitBoxGroup(MinerModel.CrushHitBoxGroup),
             damageType = DamageTypeCombo.GenericSecondary,
-            pushAwayForce = 0f,
+            hitEffectPrefab = LoaderMeleeAttack.overchargeImpactEffectPrefab,
+            impactSound = MinerAssets.pickHitEventDef.index,
+            pushAwayForce = 1f,
+            physForceFlags = PhysForceFlags.massIsOne | PhysForceFlags.doNotExceed,
+            modifyOutgoingOverlapInfoCallback = PushHits,
         };
-        _drill.AddModdedDamageType(Ministun.Type);
 
-        _pulseCheck = HitCheck(MinerModel.CrushHitBoxGroup, CatchHits);
-        _contactCheck = HitCheck(SkillHitBoxes.DrillCharge, DragOnContact);
+        _contactCheck = new OverlapAttack
+        {
+            attacker = gameObject,
+            inflictor = gameObject,
+            teamIndex = GetTeam(),
+            hitBoxGroup = FindHitBoxGroup(SkillHitBoxes.DrillCharge),
+            modifyOutgoingOverlapInfoCallback = DragOnContact,
+        };
 
         StartPulse(TapDuration);
     }
-
-    private OverlapAttack HitCheck(string hitBoxGroupName, OverlapAttack.ModifyOverlapInfoCallback onHits) => new()
-    {
-        attacker = gameObject,
-        inflictor = gameObject,
-        teamIndex = GetTeam(),
-        hitBoxGroup = FindHitBoxGroup(hitBoxGroupName),
-        modifyOutgoingOverlapInfoCallback = onHits,
-    };
 
     private void Dash(float deltaTime)
     {
         if (outer.HasPendingState())
             return;
 
-        _pulseTimer -= deltaTime * Pace;
-        _hitStopTimeLeft -= deltaTime;
         _recoilTimeLeft -= deltaTime;
 
         if (PastTheTap && _heat)
@@ -224,15 +210,18 @@ public class DrillChargeSkill : ChainingSkillState
             return;
         }
 
-        _pulseCheck.Fire();
         _contactCheck.Fire();
-        HoldMotor();
-        characterMotor.Shift((CurrentSpeed - RecoilSpeed) * deltaTime * Direction);
 
         if (PastTheTap)
             TickDamage(deltaTime);
         else
-            _drill.Fire();
+            FireDrill();
+
+        var dashTime = DashTimeOf(deltaTime, _hitPauseTimeLeft);
+        _pulseTimer -= dashTime;
+        HoldMotor();
+        characterMotor.Shift((_dashSpeed * _dragShare * dashTime - RecoilSpeed * deltaTime) * Direction);
+        _hitPauseTimeLeft -= deltaTime;
     }
 
     private void TickDamage(float deltaTime)
@@ -244,25 +233,97 @@ public class DrillChargeSkill : ChainingSkillState
             _tickTimer += _tickInterval;
             _drill.ResetIgnoredHealthComponents();
             _drill.isCrit = RollCrit();
-            _drill.Fire();
+            FireDrill();
         }
     }
 
-    private void TakeOverMotor(float gravityPercent)
+    private void FireDrill()
+    {
+        if (_drill.Fire())
+            _hitPauseTimeLeft = HitPause;
+    }
+
+    private void PushHits(List<OverlapAttack.OverlapInfo> hitList)
+    {
+        var pushTime = Mathf.Max(TimeToNextPush(), Time.fixedDeltaTime);
+        var lead = _dashSpeed * DashTimeOf(pushTime, HitPause) * Direction;
+        var pull = 1f - Mathf.Pow(1f - PullPerPulse, pushTime / PulseInterval);
+
+        for (var i = 0; i < hitList.Count; i++)
+        {
+            var hit = hitList[i];
+            hit.pushDirection = Push(hit.hurtBox.healthComponent.body, lead, pull, pushTime);
+            hitList[i] = hit;
+        }
+    }
+
+    private float TimeToNextPush() => PastTheTap
+        ? _tickTimer
+        : RealTimeOf(_pulseTimer, HitPause) + _tickInterval;
+
+    private Vector3 Push(CharacterBody enemy, Vector3 lead, float pull, float pushTime)
+    {
+        if (!BodySize.IsMovable(enemy))
+            return Vector3.zero;
+
+        var share = BodySize.SpeedShare(enemy);
+        var foot = enemy.footPosition;
+        var destination = foot + Mathf.Min(_dragShare, share) * lead + share * pull * (characterBody.footPosition - foot);
+
+        return AllowForBraking(enemy, enemy.VelocityToReach(destination, pushTime), pushTime);
+    }
+
+    private static Vector3 AllowForBraking(CharacterBody enemy, Vector3 velocity, float pushTime)
+    {
+        var motor = enemy.characterMotor;
+        var braking = enemy.acceleration;
+        var braked = velocity;
+
+        if (motor)
+        {
+            if (!motor.isGrounded || velocity.y >= GroundedLiftSpeed)
+                braking *= motor.airControl;
+
+            if (!motor.isFlying)
+                braked = Vector3.ProjectOnPlane(velocity, Vector3.up);
+        }
+
+        var speed = braked.magnitude;
+        var startSpeed = speed >= braking * pushTime / 2f
+            ? speed + braking * pushTime / 2f
+            : Mathf.Sqrt(2f * braking * speed * pushTime);
+
+        return velocity + (startSpeed - speed) * braked.normalized;
+    }
+
+    private static float DashTimeOf(float realTime, float hitPause) => realTime - (1f - HitPausePace) * Mathf.Clamp(hitPause, 0f, realTime);
+
+    private static float RealTimeOf(float dashTime, float hitPause)
+    {
+        if (dashTime <= hitPause * HitPausePace)
+            return dashTime / HitPausePace;
+
+        return dashTime + hitPause * (1f - HitPausePace);
+    }
+
+    private void TakeOverMotor()
     {
         _gravityScaleBefore = characterMotor.gravityScale;
         _movementLock = new MovementLock(characterMotor, characterBody);
 
-        characterMotor.gravityScale = Percent.Of(1f, gravityPercent);
+        characterMotor.velocity = Vector3.zero;
         _movementLock.Engage();
     }
 
     private void HoldMotor()
     {
         _movementLock.Hold();
+        characterMotor.gravityScale = _pulseLanded ? 0f : _gravityScaleBefore;
 
-        if (_hitStopTimeLeft > 0f)
+        if (_hitPauseTimeLeft > 0f)
             characterMotor.velocity = Vector3.zero;
+        else if (_pulseLanded)
+            characterMotor.velocity.y = 0f;
     }
 
     private void ReleaseMotor()
@@ -294,25 +355,18 @@ public class DrillChargeSkill : ChainingSkillState
 
         _pulseTimer += duration;
         _pulsesStarted++;
-        _pulseCheck.ResetIgnoredHealthComponents();
         _contactCheck.ResetIgnoredHealthComponents();
-        _caught.Clear();
         _dragShare = 1f;
         _pulseLanded = false;
     }
 
-    private void EndDash()
-    {
-        ThrowCaught();
-        SkillRecovery.Begin<DrillRecovery>(outer, activatorSkillSlot);
-    }
+    private void EndDash() => SkillRecovery.Begin<DrillRecovery>(outer, activatorSkillSlot);
 
     private void LandPulse()
     {
         var weight = 1f - _dragShare;
 
         _pulseLanded = true;
-        _hitStopTimeLeft = HitStopDuration;
         _recoilTimeLeft = RecoilDuration;
         _recoilWeight = weight;
 
@@ -332,18 +386,6 @@ public class DrillChargeSkill : ChainingSkillState
         ShakeEmitter.CreateSimpleShakeEmitter(transform.position, wave, ShakeDuration, ShakeRadius, true);
     }
 
-    private void CatchHits(List<OverlapAttack.OverlapInfo> hitList)
-    {
-        foreach (var hit in hitList)
-        {
-            _caught.Add(hit.hurtBox.healthComponent);
-            ShowImpact(hit);
-        }
-
-        SendCarryOrders();
-        hitList.Clear();
-    }
-
     private void DragOnContact(List<OverlapAttack.OverlapInfo> hitList)
     {
         foreach (var hit in hitList)
@@ -352,50 +394,7 @@ public class DrillChargeSkill : ChainingSkillState
         if (!_pulseLanded)
             LandPulse();
 
-        SendCarryOrders();
         hitList.Clear();
-    }
-
-    private void SendCarryOrders()
-    {
-        var dashTime = Mathf.Max(_pulseTimer, MinimumCarryTime);
-        var carryTime = RealTimeOf(dashTime);
-
-        Carry.Send(CarriedEnemies.Select(enemy => CarryOrder.Toward(enemy, GatheredSpot(enemy, Lead(enemy, dashTime)), carryTime)).ToList());
-    }
-
-    private Vector3 Lead(HealthComponent enemy, float dashTime) => _dashSpeed * Mathf.Min(_dragShare, BodySize.SpeedShare(enemy.body)) * dashTime * Direction;
-
-    private static void ShowImpact(OverlapAttack.OverlapInfo hit)
-    {
-        var effect = new EffectData
-        {
-            origin = hit.hitPosition,
-            rotation = Util.QuaternionSafeLookRotation(-hit.pushDirection),
-            networkSoundEventIndex = MinerAssets.pickHitEventDef.index,
-        };
-
-        effect.SetHurtBoxReference(hit.hurtBox);
-        EffectManager.SpawnEffect(LoaderMeleeAttack.overchargeImpactEffectPrefab, effect, true);
-    }
-
-    private void ThrowCaught()
-    {
-        var lead = FinalPushDistance * AimAngles.Direction(_yaw, 0f);
-
-        Carry.Send(CarriedEnemies.Select(enemy => CarryOrder.Shove(enemy, GatheredSpot(enemy, lead), FinalPushAirTime)).ToList());
-    }
-
-    private Vector3 GatheredSpot(HealthComponent enemy, Vector3 lead) => Vector3.Lerp(enemy.body.footPosition, characterBody.footPosition, PushGather) + lead;
-
-    private float RealTimeOf(float dashTime)
-    {
-        var hitStopLeft = Mathf.Max(0f, _hitStopTimeLeft);
-
-        if (dashTime <= hitStopLeft * HitStopPace)
-            return dashTime / HitStopPace;
-
-        return dashTime + hitStopLeft * (1f - HitStopPace);
     }
 
     private void StopDrilling()

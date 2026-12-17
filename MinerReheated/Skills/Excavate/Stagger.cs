@@ -7,6 +7,8 @@ namespace MinerReheated.Skills.Excavate;
 
 internal static class Stagger
 {
+    public static readonly float Cooldown = 4f;
+
     private static BuffDef _cooldownBuff;
 
     public static DamageAPI.ModdedDamageType Type { get; private set; }
@@ -22,20 +24,14 @@ internal static class Stagger
     {
         var settings = MinerReheatedPlugin.Settings;
         var duration = settings.ExcavateStaggerDuration.Value;
-        if (duration <= 0f || !report.LandedWith(Type) || report.victimBody.HasBuff(_cooldownBuff))
+        if (duration <= 0f || !report.victimBody || report.damageInfo.procCoefficient <= 0f || !report.damageInfo.HasModdedDamageType(Type) || report.victimBody.HasBuff(_cooldownBuff))
             return;
 
         if (!Util.CheckRoll(settings.ExcavateStaggerChance.Value, report.attackerMaster))
             return;
 
         if (TryStagger(report.victimBody, duration))
-            StartCooldown(report.victimBody, settings.ExcavateStaggerCooldown.Value);
-    }
-
-    private static void StartCooldown(CharacterBody victim, float cooldown)
-    {
-        if (cooldown > 0f)
-            victim.AddTimedBuff(_cooldownBuff, cooldown);
+            report.victimBody.AddTimedBuff(_cooldownBuff, Cooldown);
     }
 
     private static bool TryStagger(CharacterBody victim, float duration)

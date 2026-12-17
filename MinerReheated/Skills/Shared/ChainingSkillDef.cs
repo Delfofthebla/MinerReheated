@@ -1,13 +1,16 @@
 using System.Reflection;
+using MinerReheated.Heat;
 using RoR2;
 using RoR2.Skills;
 using Object = UnityEngine.Object;
 
 namespace MinerReheated.Skills.Shared;
 
-internal class ChainingSkillDef : SkillDef
+internal class ChainingSkillDef : SkillDef, IScorchingDescription
 {
     private static readonly FieldInfo[] SkillDefFields = typeof(SkillDef).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+
+    public string ScorchingDescriptionToken { get; set; }
 
     public static TSkillDef CopyOf<TSkillDef>(SkillDef source) where TSkillDef : ChainingSkillDef
     {
@@ -21,6 +24,10 @@ internal class ChainingSkillDef : SkillDef
 
         return copy;
     }
+
+    public override string GetCurrentDescriptionToken(GenericSkill skillSlot) => ScorchingDescriptionToken != null && skillSlot.IsScorching()
+        ? ScorchingDescriptionToken
+        : base.GetCurrentDescriptionToken(skillSlot);
 
     public sealed override bool CanExecute(GenericSkill skillSlot) => !InterruptsOwnCast(skillSlot) && base.CanExecute(skillSlot);
 

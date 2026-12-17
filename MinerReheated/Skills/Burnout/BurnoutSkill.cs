@@ -2,7 +2,6 @@ using System.Linq;
 using EntityStates;
 using MinerReheated.Assets;
 using MinerReheated.Heat.Visuals;
-using MinerReheated.Skills.DrillCharge;
 using MinerReheated.Skills.Shared;
 using RoR2;
 using UnityEngine;
@@ -14,7 +13,10 @@ public class BurnoutSkill : BaseSkillState
     private static readonly float OverlayAlpha = 15f;
     private static readonly float OverlayFadeDuration = 0.4f;
     private static readonly float PullStopDistance = 3f;
-    private static readonly float FinalPushDistance = 10f;
+    private static readonly float Windup = 0.45f;
+    private static readonly float WindupMoveSpeedShare = 0.3f;
+    private static readonly float PullRadius = 18f;
+    private static readonly float PullDistance = 6f;
     private static readonly float MinPullTime = 0.2f;
     private static readonly float LandingLead = 0.1f;
 
@@ -26,8 +28,7 @@ public class BurnoutSkill : BaseSkillState
     public override void OnEnter()
     {
         base.OnEnter();
-        var settings = MinerReheatedPlugin.Settings;
-        _windup = Mathf.Max(settings.BurnoutWindup.Value / attackSpeedStat, MinPullTime + LandingLead);
+        _windup = Mathf.Max(Windup / attackSpeedStat, MinPullTime + LandingLead);
         BurnoutAnimations.PlayWindup(this, _windup);
         StartInhale();
         _overlay = FireOverlay.FadeIn(GetModelTransform(), _windup, OverlayAlpha);
@@ -35,9 +36,9 @@ public class BurnoutSkill : BaseSkillState
         if (!isAuthority)
             return;
 
-        _movementLock = new MovementLock(characterMotor, characterBody, Percent.Of(1f, settings.BurnoutWindupMoveSpeed.Value));
+        _movementLock = new MovementLock(characterMotor, characterBody, WindupMoveSpeedShare);
         _movementLock.Engage();
-        PullEnemies(settings.BurnoutPullRadius.Value, Percent.Of(FinalPushDistance, settings.BurnoutPullStrengthPercent.Value));
+        PullEnemies();
     }
 
     public override void FixedUpdate()
@@ -84,29 +85,27 @@ public class BurnoutSkill : BaseSkillState
         FireOverlay.FadeOut(GetModelTransform(), OverlayFadeDuration, OverlayAlpha);
     }
 
-    private void PullEnemies(float radius, float pullDistance)
+    private void PullEnemies()
     {
-        if (pullDistance <= 0f)
-            return;
-
         var center = characterBody.footPosition;
-        var enemies = new SphereSearch { origin = characterBody.corePosition, radius = radius, mask = LayerIndex.entityPrecise.mask }
+        var enemies = new SphereSearch { origin = characterBody.corePosition, radius = PullRadius, mask = LayerIndex.entityPrecise.mask }
             .RefreshCandidates()
             .FilterCandidatesByHurtBoxTeam(TeamMask.GetEnemyTeams(GetTeam()))
             .FilterCandidatesByDistinctHurtBoxEntities()
             .GetHurtBoxes()
             .Select(hurtBox => hurtBox.healthComponent)
-            .Where(enemy => enemy.body);
+            .Where(enemy => enemy.body && BodySize.IsMovable(enemy.body));
 
-        Carry.Send(enemies.Select(enemy => PullOrder(enemy, center, pullDistance)).ToList());
+        Carry.Send(enemies.Select(enemy => PullOrder(enemy, center)));
     }
 
-    private CarryOrder PullOrder(HealthComponent enemy, Vector3 center, float pullDistance)
+    private CarryOrder PullOrder(HealthComponent enemy, Vector3 center)
     {
-        var foot = enemy.body.footPosition;
-        var toMiner = CarryOrder.ShovePath(enemy.body, center - foot);
-        var travel = Mathf.Clamp(toMiner.magnitude - PullStopDistance, 0f, pullDistance);
+        var body = enemy.body;
+        var foot = body.footPosition;
+        var toMiner = body.ShovePath(center - foot);
+        var travel = BodySize.SpeedShare(body) * Mathf.Clamp(toMiner.magnitude - PullStopDistance, 0f, PullDistance);
 
-        return CarryOrder.Shove(enemy, foot + travel * toMiner.normalized, _windup - LandingLead);
+        return CarryOrder.Toward(enemy, foot + travel * toMiner.normalized, _windup - LandingLead);
     }
 }

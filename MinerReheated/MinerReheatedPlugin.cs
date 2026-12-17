@@ -31,7 +31,6 @@ namespace MinerReheated;
 [BepInDependency(LanguageAPI.PluginGUID)]
 [BepInDependency(NetworkingAPI.PluginGUID)]
 [BepInDependency(PrefabAPI.PluginGUID)]
-[BepInDependency(RecalculateStatsAPI.PluginGUID)]
 [BepInDependency(AncientScepterMain.ModGuid, BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency(RiskOfOptionsMenu.GUID, BepInDependency.DependencyFlags.SoftDependency)]
 [NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.EveryoneNeedSameModVersion)]
@@ -39,7 +38,7 @@ public class MinerReheatedPlugin : BaseUnityPlugin
 {
     public const string GUID = "com.Delfofthebla.MinerReheated";
     public const string NAME = "MinerReheated";
-    public const string VERSION = "2.2.0";
+    public const string VERSION = "2.3.0";
 
     private static readonly string LanguageFile = "MinerReheated.language";
 
@@ -57,7 +56,6 @@ public class MinerReheatedPlugin : BaseUnityPlugin
         StarFlame.Register();
         ScorchingBuff.Register();
         NetworkSounds.Register();
-        Ministun.Register();
         Stagger.Register();
         Carry.Register();
         DrillCues.Register();

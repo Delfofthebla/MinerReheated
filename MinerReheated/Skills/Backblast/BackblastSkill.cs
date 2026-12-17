@@ -15,7 +15,16 @@ public class BackblastSkill : BaseSkillState
 {
     internal static readonly float InvincibilityLinger = 0.08f;
 
+    private static readonly float LaunchSpeed = 60f;
+    private static readonly float HoldDuration = 0.35f;
+    private static readonly float ScorchingHoldDuration = 0.45f;
+    private static readonly float MaxUpwardAngle = 45f;
+    private static readonly float MaxDownwardAngle = 45f;
+    private static readonly float Radius = 14f;
+    private static readonly float ReachBehind = 2f;
+    private static readonly float PushDistance = 10.5f;
     private static readonly float ExitSpeedMultiplier = 0.1f;
+    private static readonly float MinimumLaunchDuration = 0.2f;
     private static readonly float AimModeDuration = 0.6f;
     private static readonly float BlastOffset = 2f;
     private static readonly float HalfSphereAngle = 90f;
@@ -32,9 +41,6 @@ public class BackblastSkill : BaseSkillState
     private BlastAttack _blast;
     private BlastAttack.HitPoint[] _hits;
     private MovementLock _movementLock;
-
-    private static float LaunchSpeed => MinerReheatedPlugin.Settings.BackblastLaunchSpeed.Value;
-    private static float HoldDuration => MinerReheatedPlugin.Settings.BackblastHoldDuration.Value;
 
     private Vector3 LaunchDirection => AimAngles.Direction(_yaw, _pitch);
     private Vector3 LevelDirection => AimAngles.Direction(_yaw, 0f);
@@ -71,7 +77,7 @@ public class BackblastSkill : BaseSkillState
         _movementLock.Hold();
         characterMotor.Shift(GetDeltaTime() * _travelVelocity);
 
-        if (fixedAge >= _holdDuration || !IsKeyDownAuthority())
+        if (fixedAge >= _holdDuration || (fixedAge >= MinimumLaunchDuration && !IsKeyDownAuthority()))
             SkillRecovery.Begin<BackblastRecovery>(outer, activatorSkillSlot);
     }
 
@@ -107,12 +113,11 @@ public class BackblastSkill : BaseSkillState
 
     private void AimLaunch(Vector3 aimDirection)
     {
-        var settings = MinerReheatedPlugin.Settings;
         var backward = -aimDirection;
-        var maxDownwardAngle = characterMotor.isGrounded ? 0f : settings.BackblastMaxDownwardAngle.Value;
+        var maxDownwardAngle = characterMotor.isGrounded ? 0f : MaxDownwardAngle;
 
         _yaw = AimAngles.Yaw(backward, AimAngles.Yaw(-characterDirection.forward, 0f));
-        _pitch = AimAngles.Pitch(backward, settings.BackblastMaxUpwardAngle.Value, maxDownwardAngle);
+        _pitch = AimAngles.Pitch(backward, MaxUpwardAngle, maxDownwardAngle);
     }
 
     private void SkidOnLanding(ref CharacterMotor.HitGroundInfo hitGround) => _travelVelocity = LaunchSpeed * LevelDirection;
@@ -124,7 +129,7 @@ public class BackblastSkill : BaseSkillState
         var scorching = characterBody.IsScorching();
         var position = origin - BlastOffset * launchDirection;
         var damagePercent = scorching ? settings.BackblastScorchingDamage.Value : settings.BackblastDamage.Value;
-        _holdDuration = scorching ? settings.BackblastScorchingHoldDuration.Value : HoldDuration;
+        _holdDuration = scorching ? ScorchingHoldDuration : HoldDuration;
 
         _blast = new BlastAttack
         {
@@ -145,20 +150,19 @@ public class BackblastSkill : BaseSkillState
         var launch = LaunchSpeed * launchDirection;
         _travelVelocity = Vector3.ProjectOnPlane(launch, Vector3.up);
         characterMotor.Propel(launch - _travelVelocity);
-        ShoveEnemies(position, Percent.Of(LaunchSpeed, settings.BackblastPushStrengthPercent.Value));
+        ShoveEnemies(position);
     }
 
     private IEnumerable<HurtBox> FindTargets(Vector3 origin, Vector3 blastDirection)
     {
-        var settings = MinerReheatedPlugin.Settings;
         var team = GetTeam();
         var search = new BullseyeSearch
         {
             teamMaskFilter = TeamMask.all,
-            searchOrigin = origin - settings.BackblastReachBehind.Value * blastDirection,
+            searchOrigin = origin - ReachBehind * blastDirection,
             searchDirection = blastDirection,
             maxAngleFilter = HalfSphereAngle,
-            maxDistanceFilter = settings.BackblastRadius.Value,
+            maxDistanceFilter = Radius,
             sortMode = BullseyeSearch.SortMode.None,
             filterByLoS = false,
         };
@@ -169,15 +173,20 @@ public class BackblastSkill : BaseSkillState
         return search.GetResults().Where(Util.IsValid).Distinct(new HurtBox.EntityEqualityComparer()).Where(hurtBox => FriendlyFireManager.ShouldSplashHitProceed(hurtBox.healthComponent, team));
     }
 
-    private void ShoveEnemies(Vector3 blastPosition, float shoveSpeed)
+    private void ShoveEnemies(Vector3 blastPosition)
     {
-        if (shoveSpeed <= 0f)
-            return;
+        var push = PushDistance * ShoveDirection;
+        var enemies = _hits.Select(hit => hit.hurtBox.healthComponent).Where(enemy => BodySize.IsMovable(enemy.body));
 
-        var push = shoveSpeed * HoldDuration * ShoveDirection;
-        var enemies = _hits.Select(hit => hit.hurtBox.healthComponent);
+        Carry.Send(enemies.Select(enemy => ShoveOrder(enemy, blastPosition, push)));
+    }
 
-        Carry.Send(enemies.Select(enemy => CarryOrder.Shove(enemy, PileSpot(enemy.body, blastPosition, push), HoldDuration) with { ExitSpeedShare = ExitSpeedMultiplier }).ToList());
+    private static CarryOrder ShoveOrder(HealthComponent enemy, Vector3 blastPosition, Vector3 push)
+    {
+        var body = enemy.body;
+        var travel = body.ShovePath(PileSpot(body, blastPosition, push) - body.footPosition);
+
+        return CarryOrder.Toward(enemy, body.footPosition + BodySize.SpeedShare(body) * travel, HoldDuration) with { ExitSpeedShare = ExitSpeedMultiplier };
     }
 
     private static Vector3 PileSpot(CharacterBody enemy, Vector3 blastPosition, Vector3 push) => Vector3.Lerp(enemy.footPosition, blastPosition, PileGather) + push;

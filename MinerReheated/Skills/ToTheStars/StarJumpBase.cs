@@ -10,6 +10,12 @@ namespace MinerReheated.Skills.ToTheStars;
 
 public abstract class StarJumpBase : ChainingSkillState, IDeferredHeatCost
 {
+    private static readonly float ShotDelay = 0.45f;
+    private static readonly float RingRadius = 10f;
+    private static readonly float BlastRadius = 6f;
+    private static readonly float HorizontalSpeedKept = 0.75f;
+    private static readonly float ChainedSpreadReductionPercent = 15f;
+    private static readonly float ChainedLaunchStrengthPercent = 75f;
     private static readonly float GroundClearance = 0.5f;
     private static readonly float MuzzleDrop = 1f;
     private static readonly float SmokeScale = 8f;
@@ -17,7 +23,6 @@ public abstract class StarJumpBase : ChainingSkillState, IDeferredHeatCost
     private static readonly float MaxShotDistance = 300f;
     private static readonly Quaternion Downward = Quaternion.FromToRotation(Vector3.forward, Vector3.down);
 
-    private float _shotDelay;
     private float _spread;
     private float? _chainedSpread;
     private float _launchStrengthPercent = 100f;
@@ -48,9 +53,7 @@ public abstract class StarJumpBase : ChainingSkillState, IDeferredHeatCost
         if (!isAuthority)
             return;
 
-        var settings = MinerReheatedPlugin.Settings;
-        _shotDelay = settings.ToTheStarsShotDelay.Value;
-        _spread = _chainedSpread ?? settings.ToTheStarsRingRadius.Value;
+        _spread = _chainedSpread ?? RingRadius;
         Launch(upwardSpeed);
     }
 
@@ -58,7 +61,7 @@ public abstract class StarJumpBase : ChainingSkillState, IDeferredHeatCost
     {
         base.FixedUpdate();
 
-        if (!isAuthority || fixedAge < _shotDelay)
+        if (!isAuthority || fixedAge < ShotDelay)
             return;
 
         FireShots();
@@ -73,10 +76,9 @@ public abstract class StarJumpBase : ChainingSkillState, IDeferredHeatCost
         if (!ChainedIntoNext)
             return;
 
-        var settings = MinerReheatedPlugin.Settings;
         var nextJump = (StarJumpBase)nextState;
-        nextJump._chainedSpread = Percent.Of(_spread, 100f - settings.ToTheStarsChainedSpreadReductionPercent.Value);
-        nextJump._launchStrengthPercent = Percent.Of(_launchStrengthPercent, settings.ToTheStarsChainedLaunchStrengthPercent.Value);
+        nextJump._chainedSpread = Percent.Of(_spread, 100f - ChainedSpreadReductionPercent);
+        nextJump._launchStrengthPercent = Percent.Of(_launchStrengthPercent, ChainedLaunchStrengthPercent);
     }
 
     public override void OnExit()
@@ -103,7 +105,7 @@ public abstract class StarJumpBase : ChainingSkillState, IDeferredHeatCost
             damageType = ShotDamageType,
         };
 
-        var blast = new StarBlast(Percent.Of(damageStat, DamagePercent), settings.ToTheStarsBlastRadius.Value);
+        var blast = new StarBlast(Percent.Of(damageStat, DamagePercent), BlastRadius);
 
         new StarShots(bulletAttack, tracerMuzzleIndex, characterBody.IsScorching()).Fire(yaw, _spread, ShotCount, blast);
         SpawnMuzzleEffects(aimRay.origin + MuzzleDrop * Vector3.down);
@@ -117,7 +119,7 @@ public abstract class StarJumpBase : ChainingSkillState, IDeferredHeatCost
 
     private void Launch(float upwardSpeed)
     {
-        characterMotor.velocity *= Percent.Of(1f, MinerReheatedPlugin.Settings.ToTheStarsHorizontalSpeedKeptPercent.Value);
+        characterMotor.velocity *= HorizontalSpeedKept;
         characterMotor.rootMotion.y += GroundClearance;
         StarLaunch.Launch(characterMotor, upwardSpeed, _launchStrengthPercent);
     }

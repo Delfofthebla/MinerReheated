@@ -28,4 +28,17 @@ internal static class MotorExtensions
 
         return body.rigidbody && body.rigidbody.useGravity;
     }
+
+    public static Vector3 ShovePath(this CharacterBody body, Vector3 offset) => body.FallsUnderGravity()
+        ? Vector3.ProjectOnPlane(offset, Vector3.up)
+        : offset;
+
+    public static Vector3 VelocityToReach(this CharacterBody body, Vector3 destination, float duration)
+    {
+        var gravity = body.FallsUnderGravity()
+            ? Physics.gravity.y
+            : 0f;
+
+        return Trajectory.CalculateInitialVelocityFromTime(body.footPosition, destination, duration, gravity: gravity);
+    }
 }

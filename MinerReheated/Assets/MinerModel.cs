@@ -5,7 +5,6 @@ namespace MinerReheated.Assets;
 
 internal static class MinerModel
 {
-    public static readonly string BodyStateMachine = "Body";
     public static readonly string WeaponStateMachine = "Weapon";
     public static readonly string FullBodyLayer = "FullBody, Override";
     public static readonly string GestureLayer = "Gesture, Override";
