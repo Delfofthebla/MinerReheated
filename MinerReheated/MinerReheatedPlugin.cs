@@ -38,7 +38,7 @@ public class MinerReheatedPlugin : BaseUnityPlugin
 {
     public const string GUID = "com.Delfofthebla.MinerReheated";
     public const string NAME = "MinerReheated";
-    public const string VERSION = "2.3.0";
+    public const string VERSION = "1.0.0";
 
     private static readonly string LanguageFile = "MinerReheated.language";
 
@@ -52,7 +52,9 @@ public class MinerReheatedPlugin : BaseUnityPlugin
         LanguageAPI.AddPath(Path.Combine(Path.GetDirectoryName(Info.Location), LanguageFile));
 
         GameAssets.Load();
-        StartCoroutine(ReheatedBundle.Load().UpgradeStubbedShadersAsync());
+        var bundle = ReheatedBundle.Load();
+        StartCoroutine(bundle.UpgradeStubbedShadersAsync());
+        StartCoroutine(bundle.UpgradeStubbedTexturesAsync());
         StarFlame.Register();
         ScorchingBuff.Register();
         NetworkSounds.Register();

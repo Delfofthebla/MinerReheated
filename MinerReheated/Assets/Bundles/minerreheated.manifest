@@ -1,0 +1,107 @@
+ManifestFileVersion: 0
+CRC: 1755394414
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: 8ea694103ac935e3a2526d43d6dfc3df
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: 38d96e3dd1f8e875dd64e916f263fc02
+  IncrementalBuildHash:
+    serializedVersion: 2
+    Hash: 8ea694103ac935e3a2526d43d6dfc3df
+HashAppended: 0
+ClassTypes:
+- Class: 1
+  Script: {instanceID: 0}
+- Class: 4
+  Script: {instanceID: 0}
+- Class: 21
+  Script: {instanceID: 0}
+- Class: 28
+  Script: {instanceID: 0}
+- Class: 48
+  Script: {instanceID: 0}
+- Class: 74
+  Script: {instanceID: 0}
+- Class: 91
+  Script: {instanceID: 0}
+- Class: 95
+  Script: {instanceID: 0}
+- Class: 108
+  Script: {instanceID: 0}
+- Class: 114
+  Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+- Class: 114
+  Script: {fileID: 1788389205, guid: 951ce57ad999ac1f040a4dceb5f8b763, type: 3}
+- Class: 114
+  Script: {fileID: 511512695, guid: 951ce57ad999ac1f040a4dceb5f8b763, type: 3}
+- Class: 114
+  Script: {fileID: 296141222, guid: 951ce57ad999ac1f040a4dceb5f8b763, type: 3}
+- Class: 114
+  Script: {fileID: 816898038, guid: 951ce57ad999ac1f040a4dceb5f8b763, type: 3}
+- Class: 115
+  Script: {instanceID: 0}
+- Class: 198
+  Script: {instanceID: 0}
+- Class: 199
+  Script: {instanceID: 0}
+- Class: 213
+  Script: {instanceID: 0}
+- Class: 222
+  Script: {instanceID: 0}
+- Class: 224
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers:
+- AssemblyName: RoR2
+  ClassName: RoR2.VFXAttributes/VFXIntensity
+- AssemblyName: RoR2
+  ClassName: RoR2.VFXAttributes/VFXPriority
+- AssemblyName: UnityEngine.CoreModule
+  ClassName: UnityEngine.Events.PersistentCallGroup
+- AssemblyName: UnityEngine.UI
+  ClassName: UnityEngine.UI.MaskableGraphic/CullStateChangedEvent
+Assets:
+- Assets/HeatBar/Animations/HeatBarScorchingLoop.anim
+- Assets/Scorching/MatMinerScorching.mat
+- Assets/Burnout/BurnoutRelease.anim
+- Assets/HeatBar/Animations/HeatBarScorchingStart.anim
+- Assets/HeatBar/Animations/HeatBarScorching9.anim
+- Assets/Scorching/ScorchingJet.prefab
+- Assets/RoR2StubbedShaders/RoR2/Base/Shaders/FX/HGCloudRemap.shader
+- Assets/ToTheStars/StarFlame.prefab
+- Assets/Scorching/ScorchingPalette.png
+- Assets/StubbedTextures/RoR2/Base/Common/TiledTextures/StubbedtexCloudDifferenceBW1.png
+- Assets/HeatBar/Animations/HeatBarScorching0.anim
+- Assets/HeatBar/Sprites/HeatBarBreakpoints.png
+- Assets/HeatBar/Animations/HeatBarFillFull.anim
+- Assets/Burnout/BurnoutWindup.anim
+- Assets/HeatBar/Sprites/HeatBarChannel.png
+- Assets/Burnout/BurnoutInhale.prefab
+- Assets/ToTheStars/star_09.png
+- Assets/HeatBar/Sprites/HeatBarOutline.png
+- Assets/Excavate/ExcavateCrush.anim
+- Assets/HeatBar/Animations/HeatBarScorching100.anim
+- Assets/Icons/Portrait.png
+- Assets/Icons/Scorching.png
+- Assets/Excavate/ExcavateSwing2.anim
+- Assets/RoR2StubbedShaders/RoR2/Base/Shaders/Deferred/HGStandard.shader
+- Assets/HeatBar/HeatBar.controller
+- Assets/HeatBar/Animations/HeatBarScorching42.anim
+- Assets/Burnout/MatBurnoutInhale.mat
+- Assets/Excavate/ExcavateSwing1.anim
+- Assets/HeatBar/Animations/HeatBarIdle.anim
+- Assets/HeatBar/HeatBar.prefab
+- Assets/HeatBar/Animations/HeatBarBuilding.anim
+- Assets/HeatBar/Sprites/HeatBarGlow.png
+- Assets/Scorching/ScorchingRamp.png
+- Assets/HeatBar/Animations/HeatBarFillEmpty.anim
+- Assets/HeatBar/Animations/HeatBarScorching73.anim
+- Assets/Scorching/MatScorchingJet.mat
+- Assets/Scorching/FlameBlob.png
+- Assets/Icons/Burnout.png
+- Assets/StubbedTextures/RoR2/Base/Common/ColorRamps/StubbedtexRampMagmaWorm.png
+- Assets/Burnout/SoftDot.png
+- Assets/Scorching/MatScorchingOverlay.mat
+- Assets/ToTheStars/MatToTheStarsEmber.mat
+Dependencies: []

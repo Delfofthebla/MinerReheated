@@ -28,6 +28,7 @@
   <Target Name="CollectThunderstoreFiles">
     <ItemGroup>
       <ThunderstoreFile Include="$(ThunderstoreSourceDir)\*" />
+      <ThunderstoreFile Include="$(MSBuildThisFileDirectory)README.md" />
       <ThunderstoreFile Include="$(TargetPath)" />
     </ItemGroup>
   </Target>

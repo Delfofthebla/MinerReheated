@@ -7,7 +7,7 @@ PhysicsManager:
     x: 0
     y: -30
     z: 0
-  m_DefaultMaterial: {fileID: 6716, guid: 455beefe25f41c2dde7b10c359aeae07, type: 2}
+  m_DefaultMaterial: {fileID: 6735, guid: c90cd707a1e3eed03b0878a91cff2e04, type: 2}
   m_BounceThreshold: 2
   m_DefaultMaxDepenetrationVelocity: 10
   m_SleepThreshold: 0.005
