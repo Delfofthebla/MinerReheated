@@ -137,14 +137,14 @@ internal sealed class MinerSettings
         ExcavateStaggerChance = Bind(
             ExcavateSection,
             "Stagger Chance",
-            33f,
-            "Percent chance that a strike staggers each enemy it hits. 0 disables it and removes it from the ability description.",
+            20f,
+            "Percent chance that a strike staggers each enemy it hits. 0 disables it.",
             PercentRange);
         ExcavateStaggerDuration = Bind(
             ExcavateSection,
             "Stagger Duration",
             1f,
-            "Seconds that Excavate staggers enemies for. 0 disables it and removes it from the ability description.",
+            "Seconds that Excavate staggers enemies for. 0 disables it.",
             StaggerDurationRange);
 
         DrillChargeScreenShakeStrength = BindLocal(
@@ -168,7 +168,7 @@ internal sealed class MinerSettings
         DrillChargeDamage = Bind(
             SecondarySection,
             "Damage",
-            130f,
+            120f,
             "Damage of each hit while held past the tap. Hits come 7 times a second, scaling with attack speed.",
             DamageRange);
         DrillChargeProcCoefficient = Bind(
@@ -225,7 +225,7 @@ internal sealed class MinerSettings
         ToTheStarsDamage = Bind(
             SpecialSection,
             "Damage",
-            130f,
+            140f,
             "Damage of each shot.",
             DamageRange);
         ToTheStarsShotProcCoefficient = Bind(
@@ -249,7 +249,7 @@ internal sealed class MinerSettings
         StarboundDamage = Bind(
             SpecialSection,
             "Starbound Damage",
-            140f,
+            150f,
             "Damage of each of Starbound's shots.",
             DamageRange);
     }

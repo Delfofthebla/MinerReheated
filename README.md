@@ -16,7 +16,7 @@ None of the base mod's assets are included here so this approach felt like the m
 
 ## Regarding Bugs & Feedback
 
-If something breaks while playing Reheated, post it on [my GitHub](https://github.com/Delfofthebla/MinerReheated/issues) or toss me a question in the mod discord. I'm open to suggestions for small tweaks on stuff too, but don't get your hopes up that I'll be receptive to everything. (pls don't spam @ me)
+If something breaks while playing Reheated, post it on my [GitHub](https://github.com/Delfofthebla/MinerReheated/issues) or toss me a question in the mod discord. I'm open to suggestions for small tweaks on stuff too, but don't get your hopes up that I'll be receptive to everything. (pls don't spam @ me)
 
 ## The Rework
 
